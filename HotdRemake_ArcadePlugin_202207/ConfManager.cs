@@ -50,6 +50,10 @@ namespace HotdRemake_ArcadePlugin_202207
         private int _MaxLife = 5;
         private int _InputType = 0;    //0=Mouse (1P), 1=DemulShooter(2P)
 
+        //Sinden Lightgun Settings
+        private int _SindenEnabled = 0;
+        private int _SindenTcpPort = 13000;
+
         #region Accessors
 
         //Quality Settings
@@ -123,6 +127,12 @@ namespace HotdRemake_ArcadePlugin_202207
         { get { return _MaxLife * 2; } }
         public int InputType
         { get { return _InputType; } }
+
+        //Sinden Lightgun Settings
+        public bool SindenEnabled
+        { get { return _SindenEnabled == 1; } }
+        public int SindenTcpPort
+        { get { return (_SindenTcpPort >= 1 && _SindenTcpPort <= 65535) ? _SindenTcpPort : 13000; } }
         
         #endregion
 

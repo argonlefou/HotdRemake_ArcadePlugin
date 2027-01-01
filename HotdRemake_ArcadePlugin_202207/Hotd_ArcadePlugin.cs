@@ -113,7 +113,8 @@ namespace HotdRemake_ArcadePlugin_202207
                 GeneralCountdownTimer = new ContinueCountDownTimer(); 
                 
                 Instance = this;
-                _sindenRecoilTcpClient = new SindenRecoilTcpClient(MyLogger);
+                if (Configurator.SindenEnabled)
+                    _sindenRecoilTcpClient = new SindenRecoilTcpClient(MyLogger, Configurator.SindenTcpPort);
 
                 harmony.PatchAll();
 
@@ -348,6 +349,9 @@ namespace HotdRemake_ArcadePlugin_202207
 
         private void UpdateSindenTriggerRecoil(int playerIndex, bool enabled)
         {
+            if (_sindenRecoilTcpClient == null)
+                return;
+
             int state = enabled ? 1 : 0;
             if (_lastSindenRecoilState[playerIndex] == state)
                 return;

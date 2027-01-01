@@ -106,6 +106,10 @@ namespace ArcadeMod_Config
         private int _MaxLife = 5;
         private int _InputType = 0;    //0=Mouse (1P), 1=DemulShooter(2P)
 
+        //Sinden Lightgun Settings
+        private int _SindenEnabled = 0;
+        private int _SindenTcpPort = 13000;
+
         private string _ConfFilePath = AppDomain.CurrentDomain.BaseDirectory + "\\ArcadeMod_Config.ini";
 
         public WndMain()
@@ -153,8 +157,10 @@ namespace ArcadeMod_Config
 
             //Resolution:
             string res = _ResolutionWidth + "x" + _ResolutionHeight;
-            if (CheckIfResolutionAlreadyExists(res))
-                Cbox_Resolution.Text = res;
+            //Keep a saved resolution the current display doesn't offer, otherwise saving is blocked
+            if (!CheckIfResolutionAlreadyExists(res))
+                Cbox_Resolution.Items.Add(res);
+            Cbox_Resolution.Text = res;
             Cbox_Fullscreen.SelectedIndex = _FullscreenMode;
             Cbox_ShadowQuality.SelectedIndex = _ShadowQuality;
             Cbox_Aliasing.SelectedIndex = _AntialiasingEnabled;
@@ -171,6 +177,9 @@ namespace ArcadeMod_Config
             TrackBar_BGM.Value = _MusicVolume;
             TrackBar_VCE.Value = _DialogsVolume;
             TrackBar_Shot.Value = _ShotVolume;
+
+            Chk_Sinden.Checked = _SindenEnabled == 1;
+            Num_SindenPort.Value = (_SindenTcpPort >= 1 && _SindenTcpPort <= 65535) ? _SindenTcpPort : 13000;
         }
 
         private void Cbox_Resolution_SelectedIndexChanged(object sender, EventArgs e)
@@ -292,6 +301,11 @@ namespace ArcadeMod_Config
                     sr.WriteLine("InitialLife=" + (Cbox_InitialLife.SelectedIndex + 1).ToString());
                     sr.WriteLine("MaxLife=" + (Cbox_MaxLife.SelectedIndex + 3).ToString());
                     sr.WriteLine("InputType=" + Cbox_InputType.SelectedIndex.ToString());
+                    sr.WriteLine("");
+                    sr.WriteLine(";Sinden Lightgun Settings");
+                    i = Chk_Sinden.Checked ? 1 : 0;
+                    sr.WriteLine("SindenEnabled=" + i.ToString());
+                    sr.WriteLine("SindenTcpPort=" + ((int)Num_SindenPort.Value).ToString());
                     sr.Close();
                 }
                 return true;

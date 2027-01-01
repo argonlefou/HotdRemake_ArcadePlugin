@@ -10,18 +10,19 @@ namespace HotdRemake_ArcadePlugin_202207
     internal sealed class SindenRecoilTcpClient : System.IDisposable
     {
         private const string ServerAddress = "127.0.0.1";
-        private const int ServerPort = 13000;
         private const int TimeoutMilliseconds = 1000;
 
         private readonly ManualLogSource _logger;
         private readonly Queue<string> _commands = new Queue<string>();
         private readonly object _sync = new object();
         private readonly Thread _worker;
+        private readonly int _port;
         private bool _stopping;
 
-        public SindenRecoilTcpClient(ManualLogSource logger)
+        public SindenRecoilTcpClient(ManualLogSource logger, int port)
         {
             _logger = logger;
+            _port = port;
             _worker = new Thread(ProcessCommands);
             _worker.IsBackground = true;
             _worker.Name = "Sinden recoil TCP client";
@@ -86,7 +87,7 @@ namespace HotdRemake_ArcadePlugin_202207
                 using (TcpClient client = new TcpClient())
                 {
                     client.SendTimeout = TimeoutMilliseconds;
-                    client.Connect(ServerAddress, ServerPort);
+                    client.Connect(ServerAddress, _port);
 
                     // Sinden replies "1" or "0" (lightgun found or not) to this query,
                     // which proves it has read the command preceding it.
