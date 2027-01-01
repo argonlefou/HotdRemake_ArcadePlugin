@@ -23,6 +23,9 @@ This config tool has all the inner options of the game, plus some custom ones re
 Choosing `SINGLE PLAYER` in the `Input Type` option, will make the game playable with either a mouse or a lightgun but there will be no P2 gun controls.  
 Choosing `MULTIPLAYER` in the `Input Type` option, will enable P2 controls but DemulShooter will have to be used. Single mouse won't work.  
 <br>
+## Sinden recoil TCP server
+The July 2022 plugin build disables a player's trigger recoil when their weapon reaches zero ammo and re-enables it when ammo is available. Start the Sinden recoil TCP server before launching the game; the plugin connects to `127.0.0.1:13000` and sends `1K0`/`2K0` to disable or `1K1`/`2K1` to enable trigger recoil. The Sinden software's TCP server port (`SindenTcpPort`) must be left at its default of `13000`. Port `8000` is a different connection, used by Sinden to receive MAME/DemulShooter recoil outputs. The server handles one client at a time, so do not use the Sinden test message box while playing: it stays connected and blocks the plugin until Sinden is restarted. The log reports `command confirmed` when Sinden has processed a command.
+<br>
 ## Play
 Use the following keyboard keys to play the game :  
 `1`	-	P1 Start  

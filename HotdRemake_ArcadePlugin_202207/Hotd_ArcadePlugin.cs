@@ -25,6 +25,8 @@ namespace HotdRemake_ArcadePlugin_202207
         private static String MUTEX_NAME = "DemulShooter_Mutex_Hotdra";
         private static long MAPPED_FILE_CAPACITY = 2048;
         public static Hotdra_MemoryMappedFile_Controller Hotdra_Mmf;
+        private SindenRecoilTcpClient _sindenRecoilTcpClient;
+        private readonly int[] _lastSindenRecoilState = { -1, -1 };
 
         //Some config informations
         public static ConfManager Configurator;
@@ -111,6 +113,7 @@ namespace HotdRemake_ArcadePlugin_202207
                 GeneralCountdownTimer = new ContinueCountDownTimer(); 
                 
                 Instance = this;
+                _sindenRecoilTcpClient = new SindenRecoilTcpClient(MyLogger);
 
                 harmony.PatchAll();
 
@@ -255,6 +258,7 @@ namespace HotdRemake_ArcadePlugin_202207
                         {
                             Hotdra_Mmf.Payload[(int)Hotdra_MemoryMappedFile_Controller.Payload_Outputs_Index.P1_Life + i] = (byte)(h >> 1);
                             int w = HD_Player.GetPlayer((PlayerType)i).WeaponHolder.CurrentWeapon.Ammo;
+                            UpdateSindenTriggerRecoil(i, w > 0);
                             if (w > 0)
                                 Hotdra_Mmf.Payload[(int)Hotdra_MemoryMappedFile_Controller.Payload_Outputs_Index.P1_Ammo + i] = (byte)w;
                         }
@@ -331,6 +335,26 @@ namespace HotdRemake_ArcadePlugin_202207
             }            
         }
         
+        public void OnDestroy()
+        {
+            if (_sindenRecoilTcpClient != null)
+            {
+                _sindenRecoilTcpClient.SetTriggerRecoilEnabled(0, true);
+                _sindenRecoilTcpClient.SetTriggerRecoilEnabled(1, true);
+                _sindenRecoilTcpClient.Dispose();
+                _sindenRecoilTcpClient = null;
+            }
+        }
+
+        private void UpdateSindenTriggerRecoil(int playerIndex, bool enabled)
+        {
+            int state = enabled ? 1 : 0;
+            if (_lastSindenRecoilState[playerIndex] == state)
+                return;
+
+            _lastSindenRecoilState[playerIndex] = state;
+            _sindenRecoilTcpClient.SetTriggerRecoilEnabled(playerIndex, enabled);
+        }
 
         # region Controls Handling
 
